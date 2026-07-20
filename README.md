@@ -197,11 +197,12 @@ Factory default macro keyboards of this style usually send the letter `c` (`KEY 
 
 For the listener utility to distinguish between your buttons and knob rotation/presses, you must program the keyboard's onboard EEPROM/memory to send unique codes first (typically mapping buttons to function keys **F13 through F24**). Because standard keyboards do not have F13–F24 keys, these mappings will not conflict with normal system keys (e.g., F5 reloading a webpage). Once programmed, these mappings are retained on the hardware.
 
-We recommend the open-source CLI utility [ch57x-keyboard-tool](https://github.com/kriomant/ch57x-keyboard-tool).
+It's recommended to use the open-source CLI utility [ch57x-keyboard-tool](https://github.com/kriomant/ch57x-keyboard-tool).
 
 ### 1. Installation & Setup by OS
 
 #### **Linux (Ubuntu/Debian)**
+
 1. Install the Rust compiler and Cargo toolchain:
    ```bash
    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
@@ -217,6 +218,7 @@ We recommend the open-source CLI utility [ch57x-keyboard-tool](https://github.co
    ```
 
 #### **macOS**
+
 1. Install Homebrew (if not already installed) from [brew.sh](https://brew.sh).
 2. Install the `libusb` dependency:
    ```bash
@@ -232,6 +234,7 @@ We recommend the open-source CLI utility [ch57x-keyboard-tool](https://github.co
    ```
 
 #### **Windows**
+
 1. Download and install the latest `.msi` driver release of **USBDK** from [daynix/UsbDk Releases](https://github.com/daynix/UsbDk/releases) (necessary for USB communication).
 2. Install Rust and Cargo by downloading and running `rustup-init.exe` from [rustup.rs](https://rustup.rs/).
 3. Install the utility via Cargo:
@@ -245,6 +248,7 @@ We recommend the open-source CLI utility [ch57x-keyboard-tool](https://github.co
 
 1. **Create a Configuration YAML File:**
    Create a configuration file (e.g., `keyboard-config.yaml`) defining your layout. You can use the provided template in `dev/keyboard-config.yaml`:
+
    ```yaml
    orientation: normal
    rows: 2
@@ -260,6 +264,7 @@ We recommend the open-source CLI utility [ch57x-keyboard-tool](https://github.co
            press: "f19"
            cw: "wheeldown"
    ```
+
 2. **Connect the Keyboard via USB:**
    Ensure the device is connected directly via a USB cable. Flashing mappings cannot be performed over Bluetooth.
 3. **Validate the Configuration:**
@@ -272,7 +277,7 @@ We recommend the open-source CLI utility [ch57x-keyboard-tool](https://github.co
    ```bash
    ch57x-keyboard-tool upload < keyboard-config.yaml
    ```
-   *(Note: If permission errors occur on Linux and you did not configure the udev rules, run the command with `sudo`)*
+   _(Note: If permission errors occur on Linux and you did not configure the udev rules, run the command with `sudo`)_
 5. **View Supported Key Names:**
    To see a full list of all modifier and key names recognized by the programmer:
    ```bash
