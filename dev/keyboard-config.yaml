@@ -1,0 +1,27 @@
+orientation: normal
+rows: 2
+columns: 3
+knobs: 1
+
+layers:
+  - buttons:
+      - ["f13", "f14", "f15"]
+      - ["f16", "f17", "f18"]
+    knobs:
+      - ccw: "wheelup"
+        press: "f19"
+        cw: "wheeldown"
+  - buttons:
+      - ["f13", "f14", "f15"]
+      - ["f16", "f17", "f18"]
+    knobs:
+      - ccw: "wheelup"
+        press: "f19"
+        cw: "wheeldown"
+  - buttons:
+      - ["f13", "f14", "f15"]
+      - ["f16", "f17", "f18"]
+    knobs:
+      - ccw: "wheelup"
+        press: "f19"
+        cw: "wheeldown"

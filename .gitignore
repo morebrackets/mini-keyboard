@@ -1,0 +1,21 @@
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# Logs
+*.log
+
+# Compiled tools and local binaries
+dev/ch57x-keyboard-tool
+
+# System files
+.DS_Store
+Thumbs.db
+desktop.ini

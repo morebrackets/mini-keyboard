@@ -1,0 +1,14 @@
+[Unit]
+Description=Mini-Keyboard Macro Listener Service
+After=default.target
+
+[Service]
+Type=simple
+# NOTE: Replace '/path/to/mini-keyboard' with the absolute path to your cloned repository folder.
+ExecStart=/usr/bin/python3 -u /path/to/mini-keyboard/listener.py
+WorkingDirectory=/path/to/mini-keyboard
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

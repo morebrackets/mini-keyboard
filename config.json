@@ -1,0 +1,62 @@
+{
+  "settings": {
+    "knob_press_key_linux": "key_189",
+    "knob_press_key_windows": "key_130",
+    "knob_press_key_darwin": "key_110",
+    "vlc_password": "vlc",
+    "vlc_port": 8080,
+    "vlc_start_args_linux": [
+      "--random",
+      "--loop",
+      "--qt-start-minimized",
+      "--playlist-autostart",
+      "~/Music/"
+    ],
+    "vlc_start_args_windows": [
+      "--random",
+      "--loop",
+      "--qt-start-minimized",
+      "--playlist-autostart",
+      "C:\\Music\\"
+    ]
+  },
+  "linux": {
+    "key_189": "vlc:toggle_play",
+    "key_183": "vlc:previous",
+    "key_184": "vlc:next",
+    "key_185": "vlc:start",
+    "key_186": "gnome-terminal",
+    "key_187": "system:graceful_shutdown",
+    "key_188": "subl",
+    "knob_cw": "vlc:volume_down",
+    "knob_ccw": "vlc:volume_up",
+    "knob_cw_pressed": "vlc:seek_backward",
+    "knob_ccw_pressed": "vlc:seek_forward"
+  },
+  "windows": {
+    "key_130": "vlc:toggle_play",
+    "key_124": "vlc:previous",
+    "key_125": "vlc:next",
+    "key_126": "vlc:start",
+    "key_127": "notepad.exe",
+    "key_128": "system:graceful_shutdown",
+    "key_129": "C:\\Program Files\\Sublime Text\\sublime_text.exe",
+    "knob_cw": "vlc:volume_down",
+    "knob_ccw": "vlc:volume_up",
+    "knob_cw_pressed": "vlc:seek_backward",
+    "knob_ccw_pressed": "vlc:seek_forward"
+  },
+  "darwin": {
+    "key_110": "vlc:toggle_play",
+    "key_104": "vlc:previous",
+    "key_105": "vlc:next",
+    "key_106": "vlc:start",
+    "key_107": "open -a Terminal",
+    "key_108": "system:graceful_shutdown",
+    "key_109": "open -a 'Sublime Text'",
+    "knob_cw": "vlc:volume_down",
+    "knob_ccw": "vlc:volume_up",
+    "knob_cw_pressed": "vlc:seek_backward",
+    "knob_ccw_pressed": "vlc:seek_forward"
+  }
+}
