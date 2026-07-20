@@ -1,8 +1,8 @@
 # Mini-Keyboard Macro Listener
 
-![Example of the keyboard](mini-keyboard-from-ali.png)
-
 A lightweight, zero-dependency, cross-platform Python background utility to capture raw input events (keypresses and knob rotations) from a specific USB macro keyboard with Vendor ID `1189` and Product ID `8890` (commonly presenting as an Acer spoofed device). I'm using this one: https://www.aliexpress.us/item/3256809632264925.html
+
+![Example of the keyboard](mini-keyboard-from-ali.png)
 
 This tool maps keyboard events to custom user-defined shell commands based on a configuration file. It supports hot-reloading of configurations and runs as a background service on Ubuntu (Linux), Windows 11, and macOS.
 
@@ -24,7 +24,7 @@ the original windows software from the manufacturer is here (untested by me): ht
 
 ## Configuration (`config.json`)
 
-Configure your keyboard shortcuts and commands in `config.json`. The file separates mappings by platform so you can use the same file across multiple environments (dual-boots/cross-platform):
+Configure your keyboard shortcuts and commands in `config.json`. The file separates mappings by platform so you can use the same file across dual-boots:
 
 ```json
 {
@@ -39,9 +39,11 @@ Configure your keyboard shortcuts and commands in `config.json`. The file separa
     "knob_ccw": "echo Knob CCW rotated on Windows!"
   },
   "darwin": {
-    "key_67": "echo 'Key 67 pressed on macOS!'",
-    "knob_cw": "echo 'Knob CW rotated on macOS!'",
-    "knob_ccw": "echo 'Knob CCW rotated on macOS!'"
+    "key_110": "key 110 pressed on macOS",
+    "key_104": "key 104 pressed on macOS",
+    "key_105": "key 105 pressed on macOS",
+    "knob_cw": "knob CW rotated on macOS",
+    "knob_ccw": "knob CCW rotated on macOS"
   }
 }
 ```
@@ -191,9 +193,88 @@ You can create a LaunchAgent to run the utility silently in the background on lo
 
 ## Programming the Physical Hardware
 
-Factory default macro keyboards of this style usually send the letter `c` (`KEY 46` / virtual key `67`) for all physical buttons and knob directions.
+Factory default macro keyboards of this style usually send the letter `c` (`KEY 46` / virtual key `67` / macOS key `110`) for all physical buttons and knob directions.
 
-For the listener utility to distinguish between your 6 buttons and knob rotation/presses, you must program the keyboard's memory to send unique codes first:
+For the listener utility to distinguish between your buttons and knob rotation/presses, you must program the keyboard's onboard EEPROM/memory to send unique codes first (typically mapping buttons to function keys **F13 through F24**). Because standard keyboards do not have F13–F24 keys, these mappings will not conflict with normal system keys (e.g., F5 reloading a webpage). Once programmed, these mappings are retained on the hardware.
 
-- **Windows**: Use the official vendor program supplied with the macro keyboard.
-- **Linux**: You can use open-source mapping tools such as [ch57x-keyboard-tool](https://github.com/DeqingSun/ch57x-keyboard-tool) to flash custom mappings (e.g., mapping buttons to F13–F18, knob CW to media volume up, and knob CCW to media volume down). You can place a compiled version of `ch57x-keyboard-tool` in the `dev/` directory (which is gitignored) for local use.
+We recommend the open-source CLI utility [ch57x-keyboard-tool](https://github.com/kriomant/ch57x-keyboard-tool).
+
+### 1. Installation & Setup by OS
+
+#### **Linux (Ubuntu/Debian)**
+1. Install the Rust compiler and Cargo toolchain:
+   ```bash
+   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+   ```
+2. Install the utility via Cargo:
+   ```bash
+   cargo install ch57x-keyboard-tool
+   ```
+3. Configure `udev` permissions so that you can communicate with the USB device without root privileges (`sudo`):
+   ```bash
+   echo 'SUBSYSTEM=="usb", ATTR{idVendor}=="1189", ATTR{idProduct}=="8890", MODE="0666"' | sudo tee /etc/udev/rules.d/99-ch57x-macropad.rules
+   sudo udevadm control --reload-rules && sudo udevadm trigger
+   ```
+
+#### **macOS**
+1. Install Homebrew (if not already installed) from [brew.sh](https://brew.sh).
+2. Install the `libusb` dependency:
+   ```bash
+   brew install libusb
+   ```
+3. Install the Rust compiler and Cargo toolchain:
+   ```bash
+   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+   ```
+4. Install the utility via Cargo:
+   ```bash
+   cargo install ch57x-keyboard-tool
+   ```
+
+#### **Windows**
+1. Download and install the latest `.msi` driver release of **USBDK** from [daynix/UsbDk Releases](https://github.com/daynix/UsbDk/releases) (necessary for USB communication).
+2. Install Rust and Cargo by downloading and running `rustup-init.exe` from [rustup.rs](https://rustup.rs/).
+3. Install the utility via Cargo:
+   ```cmd
+   cargo install ch57x-keyboard-tool
+   ```
+
+---
+
+### 2. How to Program the Keyboard Mappings
+
+1. **Create a Configuration YAML File:**
+   Create a configuration file (e.g., `keyboard-config.yaml`) defining your layout. You can use the provided template in `dev/keyboard-config.yaml`:
+   ```yaml
+   orientation: normal
+   rows: 2
+   columns: 3
+   knobs: 1
+
+   layers:
+     - buttons:
+         - ["f13", "f14", "f15"]
+         - ["f16", "f17", "f18"]
+       knobs:
+         - ccw: "wheelup"
+           press: "f19"
+           cw: "wheeldown"
+   ```
+2. **Connect the Keyboard via USB:**
+   Ensure the device is connected directly via a USB cable. Flashing mappings cannot be performed over Bluetooth.
+3. **Validate the Configuration:**
+   Before uploading, check the YAML file for syntax errors or invalid keycodes:
+   ```bash
+   ch57x-keyboard-tool validate < keyboard-config.yaml
+   ```
+4. **Upload the Configuration:**
+   Flash the mappings to the device's hardware:
+   ```bash
+   ch57x-keyboard-tool upload < keyboard-config.yaml
+   ```
+   *(Note: If permission errors occur on Linux and you did not configure the udev rules, run the command with `sudo`)*
+5. **View Supported Key Names:**
+   To see a full list of all modifier and key names recognized by the programmer:
+   ```bash
+   ch57x-keyboard-tool show-keys
+   ```
