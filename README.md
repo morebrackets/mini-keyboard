@@ -24,7 +24,7 @@ the original windows software from the manufacturer is here (untested by me): ht
 
 ## Configuration (`config.json`)
 
-Configure your keyboard shortcuts and commands in `config.json`. The file separates mappings by platform so you can use the same file across dual-boots:
+Configure your keyboard shortcuts and commands in `config.json`. The file separates mappings by platform so you can use the same file across multiple environments (dual-boots/cross-platform):
 
 ```json
 {
@@ -37,6 +37,11 @@ Configure your keyboard shortcuts and commands in `config.json`. The file separa
     "key_67": "echo Key 67 pressed on Windows!",
     "knob_cw": "echo Knob CW rotated on Windows!",
     "knob_ccw": "echo Knob CCW rotated on Windows!"
+  },
+  "darwin": {
+    "key_67": "echo 'Key 67 pressed on macOS!'",
+    "knob_cw": "echo 'Knob CW rotated on macOS!'",
+    "knob_ccw": "echo 'Knob CCW rotated on macOS!'"
   }
 }
 ```
