@@ -1,6 +1,6 @@
 # Mini-Keyboard Macro Listener
 
-![Mini-Keyboard](mini-keyboard-from-ali.png)
+![Example of the keyboard](mini-keyboard-from-ali.png)
 
 A lightweight, zero-dependency, cross-platform Python background utility to capture raw input events (keypresses and knob rotations) from a specific USB macro keyboard with Vendor ID `1189` and Product ID `8890` (commonly presenting as an Acer spoofed device). I'm using this one: https://www.aliexpress.us/item/3256809632264925.html
 
