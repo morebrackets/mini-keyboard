@@ -1,8 +1,10 @@
 # Mini-Keyboard Macro Listener
 
-A lightweight, zero-dependency, cross-platform Python background utility to capture raw input events (keypresses and knob rotations) from a specific USB macro keyboard with Vendor ID `1189` and Product ID `8890` (commonly presenting as an Acer spoofed device).
+![Mini-Keyboard](mini-keyboard-from-ali.png)
 
-This tool maps keyboard events to custom user-defined shell commands based on a configuration file. It supports hot-reloading of configurations and runs as a background service on both Ubuntu (Linux) and Windows 11.
+A lightweight, zero-dependency, cross-platform Python background utility to capture raw input events (keypresses and knob rotations) from a specific USB macro keyboard with Vendor ID `1189` and Product ID `8890` (commonly presenting as an Acer spoofed device). I'm using this one: https://www.aliexpress.us/item/3256809632264925.html
+
+This tool maps keyboard events to custom user-defined shell commands based on a configuration file. It supports hot-reloading of configurations and runs as a background service on Ubuntu (Linux), Windows 11, and macOS.
 
 the original windows software from the manufacturer is here (untested by me): https://drive.google.com/file/d/1k3Ees_tiSThPaRT059_yOJrZMBprVJfB/view?usp=sharing
 
@@ -14,7 +16,8 @@ the original windows software from the manufacturer is here (untested by me): ht
 - **Asynchronous Execution**: Triggers commands via `subprocess.Popen` to ensure the input polling loop remains highly responsive.
 - **Platform-Specific Backends**:
   - **Linux**: Low-level event reading from `/dev/input/event*` using `select` polling and raw structure unpacking.
-  - **Windows**: hidden Win32 message-only window and standard Raw Input API (`WM_INPUT`) via `ctypes`.
+  - **Windows**: Hidden Win32 message-only window and standard Raw Input API (`WM_INPUT`) via `ctypes`.
+  - **macOS**: Native HID event listener using `IOHIDManager` and `CoreFoundation` via `ctypes` to ensure exclusive device control and macro execution.
 - **Hot-Reloading**: Automatically detects edits to `config.json` and applies them on the next key press/knob turn.
 
 ---
@@ -84,7 +87,7 @@ To configure the utility to run automatically in the background on startup:
    systemctl --user start mini-keyboard.service
    ```
 
-3. Check the service status and logs:
+4. Check the service status and logs:
    ```bash
    systemctl --user status mini-keyboard.service
    journalctl --user -u mini-keyboard.service -f
@@ -113,6 +116,71 @@ To have the script run completely silently in the background:
 1. Press `Win + R`, type `shell:startup`, and press Enter. This opens your Windows Startup folder.
 2. Create a shortcut to `start_listener.vbs` and paste it inside the Startup folder.
 3. On your next login, the VBScript will execute `listener.py` in the background with no terminal window visible. You can stop it via Task Manager under "Python".
+
+---
+
+## macOS Setup
+
+### Prerequisites & Permissions
+
+Since the utility uses macOS `IOHIDManager` to capture raw input events at a system level and seize the device exclusively, the application running the listener needs **Input Monitoring** permissions:
+
+1. Launch Terminal or your preferred terminal app.
+2. Run the script manually (see below).
+3. If macOS prompts you for permissions, allow it. Alternatively, open **System Settings -> Privacy & Security -> Input Monitoring** and ensure your terminal application is enabled.
+
+### VLC Control Configuration
+
+Similar to Windows, macOS uses the Lua HTTP API to control VLC when in the background.
+
+1. Open VLC, go to **Preferences**.
+2. Click **Show All** settings at the bottom-left corner.
+3. Navigate to **Interface -> Main interfaces** and check the box for **Web**.
+4. Expand the **Main interfaces** submenu on the left, click on **Lua**, and set a password (e.g., `vlc`) under **Lua HTTP**.
+5. Click **Save** and restart VLC.
+
+### Running Manually
+
+```bash
+python3 listener.py
+```
+
+### Running in Background on Login
+
+You can create a LaunchAgent to run the utility silently in the background on login:
+
+1. Create a file named `com.user.minikeyboard.plist` in `~/Library/LaunchAgents/` with the following contents (adjust `/path/to/mini-keyboard` and `/path/to/python3` accordingly):
+
+   ```xml
+   <?xml version="1.0" encoding="UTF-8"?>
+   <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+   <plist version="1.0">
+   <dict>
+       <key>Label</key>
+       <string>com.user.minikeyboard</string>
+       <key>ProgramArguments</key>
+       <array>
+           <string>/usr/bin/python3</string>
+           <string>/path/to/mini-keyboard/listener.py</string>
+       </array>
+       <key>RunAtLoad</key>
+       <true/>
+       <key>KeepAlive</key>
+       <true/>
+       <key>WorkingDirectory</key>
+       <string>/path/to/mini-keyboard</string>
+       <key>StandardOutPath</key>
+       <string>/tmp/mini-keyboard.out.log</string>
+       <key>StandardErrorPath</key>
+       <string>/tmp/mini-keyboard.err.log</string>
+   </dict>
+   </plist>
+   ```
+
+2. Load and start the LaunchAgent:
+   ```bash
+   launchctl load ~/Library/LaunchAgents/com.user.minikeyboard.plist
+   ```
 
 ---
 
